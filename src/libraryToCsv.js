@@ -21,6 +21,7 @@ const songs = fileNames
     return {
       title: tags.title,
       artist: tags.artist,
+      album: tags.album || '',
       fileName,
     }
   })
@@ -36,9 +37,9 @@ const songs = fileNames
   })
 
 const csv = [
-  'title,artist',
+  'title,artist,album',
   ...songs.map(
-    song => `${escapeCsv(song.title)},${escapeCsv(song.artist)}`
+    song => `${escapeCsv(song.title)},${escapeCsv(song.artist)},${escapeCsv(song.album)}`
   ),
 ].join('\n')
 
