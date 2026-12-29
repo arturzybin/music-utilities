@@ -1,0 +1,22 @@
+# Music utilities
+
+Personal music preparation utilities. Data preservation and the owner's control take priority over speed and convenience.
+
+## Approval
+- Discuss the proposed operation, purpose, affected paths and expected outcome before asking for explicit owner approval. This applies even to read-only inspection. A specifically agreed batch may be approved together.
+- Do only the agreed work. No unsolicited modifications, optimizations, scripts or data processing; stop and consult the owner if unexpected conditions or decisions arise.
+- Never commit without explicit approval. Never push, publish, or otherwise transmit repository changes on the owner's behalf. Never bypass these rules with aliases, wrappers, other tools or accounts.
+
+## Music safety
+- Google Drive is the authoritative music library. The owner manages transfers and synchronization manually.
+- `music-library/` is a local reference, not authoritative; it is strictly read-only for AI. Never change, rename, delete, or automatically synchronize it.
+- `data/` contains incoming independent working copies only. Never work on originals, symlinks or hard links. Do not redirect processing to the reference or Drive library.
+- Obtain explicit approval before running scripts that modify audio files, metadata, artwork or filenames. Never silently discard or overwrite files or infer that tracks should be removed. Preserve originals, and ask about uncertain matches or metadata decisions.
+- Human review in Kid3 is the quality-control step. Do not confuse inferred metadata with verified user preferences.
+- Do not commit music files or the reference; both music directories are gitignored.
+
+## Development and verification
+- Keep utilities straightforward and standalone; don't introduce extra capabilities without approval.
+- Use Node 24 (`nvm use` in the repository). Respect the existing locked dependencies.
+- Test on disposable independent fixtures, not the owner's music. Verify results against the approved outcome and report changes, errors, discrepancies and unverified checks.
+- Project Codex restrictions supplement, but do not replace, these instructions. Do not modify or bypass them unless the owner expressly approves a change.

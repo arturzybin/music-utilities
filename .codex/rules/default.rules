@@ -1,0 +1,15 @@
+# Direct commands. These rules complement AGENTS.md and are not an OS-wide lock.
+prefix_rule(
+    pattern = [["git", "/usr/bin/git", "/opt/homebrew/bin/git", "/usr/local/bin/git"], "push"],
+    decision = "forbidden",
+    justification = "The owner alone pushes this repository.",
+    match = ["git push", "git push origin main", "/usr/bin/git push"],
+    not_match = ["git status", "git commit"],
+)
+prefix_rule(
+    pattern = [["git", "/usr/bin/git", "/opt/homebrew/bin/git", "/usr/local/bin/git"], "commit"],
+    decision = "prompt",
+    justification = "Commit only after explicit owner approval.",
+    match = ["git commit", "git commit -m example"],
+    not_match = ["git status", "git push"],
+)

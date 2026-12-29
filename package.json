@@ -4,14 +4,13 @@
   "author": "Artur Zybin",
   "license": "MIT",
   "scripts": {
-    "download-playlist": "yt-dlp --ignore-errors --format bestaudio --extract-audio --audio-format mp3 --embed-metadata --embed-thumbnail --audio-quality 0 --output \"./data/%(title)s_%(artist)s_%(id)s.%(ext)s\" --yes-playlist \"https://music.youtube.com/playlist?list=PLgZAQ7jtyyXEoikQLgXB3w7u10NFrw9qv\"",
-    "download-album": "yt-dlp --ignore-errors --format bestaudio --extract-audio --audio-format mp3 --embed-metadata --parse-metadata \"playlist_index:%(track_number)s\" --embed-thumbnail --audio-quality 0 --output \"./data/%(title)s_%(artist)s_%(id)s.%(ext)s\" --yes-playlist",
+    "download-default-playlist": "yt-dlp --format bestaudio --extract-audio --audio-format mp3 --embed-metadata --embed-thumbnail --audio-quality 0 --output \"./data/%(title)s_%(artist)s_%(id)s.%(ext)s\" --yes-playlist \"https://music.youtube.com/playlist?list=PLgZAQ7jtyyXEoikQLgXB3w7u10NFrw9qv\"",
     "download-video": "yt-dlp --format bestaudio --extract-audio --audio-format mp3 --embed-metadata --embed-thumbnail --audio-quality 0 --output \"./data/%(title)s_%(artist)s_%(id)s.%(ext)s\" ",
     "crop": "node src/cropPictures.js",
     "compress": "node src/compressPictures.js",
-    "mp3tag": "Mp3tag.exe /fp:\"C:\\Users\\Artur\\Desktop\\music-utilities\\data\"",
+    "kid3": "open -a kid3 \"$PWD/data\"",
     "rename": "node src/renameFiles.js",
-    "explorer": "start data"
+    "finder": "open -a Finder \"$PWD/data\""
   },
   "repository": {
     "type": "git",
@@ -21,5 +20,8 @@
     "node-id3": "^0.2.8",
     "sharp": "^0.33.5",
     "uuid": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=24 <25"
   }
 }

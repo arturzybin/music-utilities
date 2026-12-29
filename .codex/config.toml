@@ -1,0 +1,5 @@
+# Project-local safeguards; loaded when the project is trusted.
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false

@@ -4,15 +4,11 @@ const NodeID3 = require('node-id3')
 const sharp = require('sharp')
 
 const compressedFiles = []
-const jpegFiles = []
 const untouchesPngFiles = []
 const errors = []
 
 main().then(() => {
   console.log('Done!')
-  console.log('='.repeat(100))
-  console.log(`Untouched .jpeg/.jpg files:`)
-  console.log(jpegFiles)
   console.log('='.repeat(100))
   console.log(`Untouched .png files:`)
   console.log(untouchesPngFiles)
@@ -22,67 +18,60 @@ main().then(() => {
   console.log('='.repeat(100))
   console.log('Summary:')
   console.log(`${compressedFiles.length} file${compressedFiles.length === 1 ? '' : 's'} compressed`)
-  console.log(`${jpegFiles.length} file${jpegFiles.length === 1 ? '' : 's'} left untouched as they are in .jpeg/.jpg format`)
-  console.log(`${untouchesPngFiles.length} file${untouchesPngFiles.length === 1 ? '' : 's'} in .png format left untouched because compression didn't reduce the size`)
+  console.log(
+    `${untouchesPngFiles.length} file${untouchesPngFiles.length === 1 ? '' : 's'} in .png format left untouched because compression didn't reduce their size`,
+  )
   console.log(`${errors.length} file${errors.length === 1 ? '' : 's'} caused errors at some point during compression`)
+
+  if (errors.length) {
+    process.exitCode = 1
+  }
 })
 
 async function main() {
   const directoryPath = path.resolve(__dirname, '..', 'data')
+  if (!fs.lstatSync(directoryPath).isDirectory()) {
+    throw new Error('"data" is not a directory')
+  }
+
   const fileNames = fs.readdirSync(directoryPath)
 
   for (const fileName of fileNames) {
-    console.log(`Working on "${fileName}"`)
-
     const filePath = path.resolve(directoryPath, fileName)
-    const tags = NodeID3.read(filePath)
 
-    if (!tags.image) {
-      errors.push(`"${fileName}": doesn't have an image`)
-      continue
-    }
+    try {
+      if (path.extname(fileName).toLowerCase() !== '.mp3' || !fs.lstatSync(filePath).isFile()) {
+        throw new Error('is not an .mp3 file')
+      }
 
-    if (typeof tags.image === 'string') {
-      errors.push(`"${fileName}": an image isn't a buffer`)
-      continue
-    }
+      const tags = NodeID3.read(filePath)
 
-    if (tags.image.mime === 'image/jpeg') {
-      jpegFiles.push(fileName)
-      continue
-    }
+      if (!tags.image) {
+        throw new Error("doesn't have an image")
+      }
+      if (!Buffer.isBuffer(tags.image.imageBuffer)) {
+        throw new Error("the image isn't a buffer")
+      }
 
-    if (tags.image.mime === 'image/png') {
+      const { format } = await sharp(tags.image.imageBuffer).metadata()
+
       await sharp(tags.image.imageBuffer)
         .png({ compressionLevel: 9 })
         .toBuffer()
-        .then((bufferAfterCompression) =>
-          Promise.all([sharp(tags.image.imageBuffer).metadata(), sharp(bufferAfterCompression).metadata()])
-            .then(([initialMetadata, metadataAfterCompression]) => {
-              if (metadataAfterCompression.size < initialMetadata.size) {
-                NodeID3.update({ image: { ...tags.image, mime: 'image/png', imageBuffer: bufferAfterCompression } }, filePath)
-                compressedFiles.push(fileName)
-              } else {
-                untouchesPngFiles.push(fileName)
-              }
-            })
-        )
-        .catch((e) => {
-          errors.push(`"${fileName}": error during image manipulations: ${e}`)
+        .then((buffer) => {
+          if (format === 'png' && buffer.length >= tags.image.imageBuffer.length) {
+            untouchesPngFiles.push(fileName)
+            return
+          }
+
+          const result = NodeID3.update({ image: { ...tags.image, mime: 'image/png', imageBuffer: buffer } }, filePath)
+          if (result !== true) {
+            throw new Error(`could not update artwork: ${result}`)
+          }
+          compressedFiles.push(fileName)
         })
-
-      continue
+    } catch (error) {
+      errors.push(`"${fileName}": ${error.message}`)
     }
-
-    await sharp(tags.image.imageBuffer)
-      .png({ compressionLevel: 9 })
-      .toBuffer()
-      .then((buffer) => {
-        NodeID3.update({ image: { ...tags.image, mime: 'image/png', imageBuffer: buffer } }, filePath)
-        compressedFiles.push(fileName)
-      })
-      .catch((e) => {
-        errors.push(`"${fileName}": error during image manipulations: ${e}`)
-      })
   }
 }
