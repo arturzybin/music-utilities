@@ -8,7 +8,7 @@ An explicit request such as "review incoming tracks" authorizes the read-only st
 
 - Inspect the prepared MP3s in `data/`.
 - Consult the local `music-library/` reference to check consistency and duplicates.
-- Research public information about recordings, releases, artist names and artwork.
+- Research public information about recordings, releases and artist names. Check artwork for technical problems and obvious visual issues; routine cover-art research is outside this review's scope.
 - Present findings and recommendations to the owner.
 
 The workflow normally covers a small batch of new tracks, not an audit of the whole existing library. The local reference is assumed to be reasonably consistent but may contain errors; Google Drive remains the authoritative library.
@@ -51,8 +51,9 @@ For a cover, the artist field lists the performers of the cover, not the artist 
 - Consider whether the song is an established part of a regular album or has its own meaningful identity as a standalone single. Prefer the regular album when it is the natural home of the recording, but a standalone release can be preferable when a later album inclusion is incidental. There is no absolute rule about choosing an album over an earlier single.
 - Avoid compilations, greatest-hits collections, incidental reissues and unnecessary deluxe-edition names when a more appropriate original release exists. Do not discard a release or edition when it actually distinguishes the recording.
 - Leave the album field blank for a genuinely standalone song with no appropriate album rather than copying the song title into the album field just to fill it. Its artwork can still correspond to the single.
-- Check that artwork is meaningful, readable and actually represents the chosen release. Flag incorrect, irrelevant, missing, unreadable or apparently unrelated artwork, including compilation artwork when a different release is appropriate.
-- When several reasonable release or artwork choices exist, do not flag the current choice merely because another would also be valid. Explain meaningful ambiguity instead of inventing certainty.
+- Artwork is a visual preference, not a requirement for exact release identification. Keep meaningful artwork even when it represents a different legitimate single or edition than the album field. Do not change or defer a factual album correction just to make it match the artwork.
+- Flag obvious placeholders, unrelated images, generic or clearly inappropriate compilation covers, missing or unreadable artwork, and technical failures. A compilation cover is not automatically wrong if it is meaningful for the recording.
+- Exact original-art matching and identical images across tracks from an album are not requirements. When several reasonable release or artwork choices exist, do not flag the current choice merely because another would also be valid. Explain meaningful metadata ambiguity instead of inventing certainty.
 
 ## Review pipeline
 
@@ -79,13 +80,15 @@ Check titles, artists, versions and albums against the naming conventions above.
 
 Use reliable public metadata sources, prioritizing official artist/label discographies and release information where available, with established music databases or streaming release listings as supporting evidence. Cross-check ambiguous claims when possible. Link evidence for factual recommendations, and be explicit about uncertainty or unavailable research. Do not fetch or download music.
 
-### 3. Validate artwork
+### 3. Screen artwork for obvious problems
 
-Visually inspect each embedded picture, not just its presence, format or dimensions. Compare it with public references for the selected album/single and with artwork already in the local library for the same release. Identical images can differ in encoding, crop or compression; distinguish substantial artwork differences from harmless technical differences. Recommend a replacement or alignment only when meaningful. If the release or its artwork cannot be verified, say so rather than claiming it is correct.
+Visually inspect each embedded picture for obvious problems such as placeholders, unrelated images, noticeably inappropriate generic compilations or visibly bad crops. The technical checks in step 1 remain mandatory. Flag clear issues and leave reasonable artwork choices alone.
+
+Do not routinely look up original artwork online, compare every image with its release, or inspect the reference library for matching cover images. A legitimate single or alternate-edition image is acceptable alongside regular album metadata; differing artwork on tracks from the same album is not itself a problem. If a conspicuous issue happens to be noticed during other research or comparison, mention it without expanding the review into an artwork audit. Exact cover verification and replacements require a separate request from the owner. Do not claim that every cover was verified against an original release; report the visual screening as such, without flagging each reasonable image as unverified.
 
 ### 4. Check library consistency
 
-Use `music-library/` as a read-only reference for artist spellings, album names, title conventions and artwork. Look for the same artist under different spellings, scripts or capitalization and the same release under different names or cover images. Compare individual artists using the semicolon-separated artist string, accounting for older credit formats if the reference has not yet been migrated. Consider whether naming differences would create separate artist or album entries in a music player.
+Use `music-library/` as a read-only reference for artist spellings, album names and title conventions. Look for the same artist under different spellings, scripts or capitalization and the same release under different names. Compare individual artists using the semicolon-separated artist string, accounting for older credit formats if the reference has not yet been migrated. Consider whether naming differences would create separate artist or album entries in a music player. Do not require cover-art alignment across the library.
 
 If the reference is missing, unreadable, incomplete or known to be outdated, report the limitation and the actual coverage of the comparison. Do not treat an incomplete comparison as confirmation of consistency or absence of duplicates. Do not synchronize the reference or access Google Drive to compensate.
 

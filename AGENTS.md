@@ -18,6 +18,7 @@ Personal music preparation utilities. Data preservation and the owner's control 
 
 ## Incoming tracks review
 - When the owner asks to review incoming tracks, follow [the incoming tracks review workflow](docs/incoming-tracks-review.md). This request authorizes only the read-only inspection, library comparison and public metadata research described there.
+- Artwork review is limited to technical validation and obvious visual problems. Do not routinely research original cover art, require matching artwork across an album, or make factual metadata corrections dependent on artwork replacement.
 - Report findings and recommendations. Never change tags, artwork, filenames or library contents during the review. Any subsequent changes require a separate, explicit approval of the agreed scope.
 
 ## Development and verification
