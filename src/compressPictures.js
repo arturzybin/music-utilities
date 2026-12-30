@@ -1,6 +1,6 @@
 const fs = require('fs')
 const path = require('path')
-const NodeID3 = require('node-id3')
+const { TagLib } = require('taglib-wasm')
 const sharp = require('sharp')
 
 const compressedFiles = []
@@ -34,9 +34,11 @@ async function main() {
     throw new Error('"data" is not a directory')
   }
 
+  const taglib = await TagLib.initialize()
   const fileNames = fs.readdirSync(directoryPath)
 
   for (const fileName of fileNames) {
+    let audioFile
     const filePath = path.resolve(directoryPath, fileName)
 
     try {
@@ -44,36 +46,42 @@ async function main() {
         throw new Error('is not an .mp3 file')
       }
 
-      const tags = NodeID3.read(filePath)
+      audioFile = await taglib.open(filePath, { partial: false })
+      if (audioFile.getFormat() !== 'MP3') {
+        throw new Error('is not an .mp3 file')
+      }
 
-      if (!tags.image) {
+      const picture = audioFile.getPictures()[0]
+
+      if (!picture) {
         throw new Error("doesn't have an image")
       }
-      if (!Buffer.isBuffer(tags.image.imageBuffer)) {
+      if (!(picture.data instanceof Uint8Array)) {
         throw new Error("the image isn't a buffer")
       }
 
-      const { format, width, height } = await sharp(tags.image.imageBuffer).metadata()
+      const imageBuffer = Buffer.from(picture.data)
+      const { format, width, height } = await sharp(imageBuffer).metadata()
       const shouldResize = width > 720 || height > 720
 
-      await sharp(tags.image.imageBuffer)
+      await sharp(imageBuffer)
         .resize(720, 720, { fit: 'inside', withoutEnlargement: true })
         .png({ compressionLevel: 9 })
         .toBuffer()
         .then((buffer) => {
-          if (format === 'png' && !shouldResize && buffer.length >= tags.image.imageBuffer.length) {
+          if (format === 'png' && !shouldResize && buffer.length >= imageBuffer.length) {
             untouchesPngFiles.push(fileName)
             return
           }
 
-          const result = NodeID3.update({ image: { ...tags.image, mime: 'image/png', imageBuffer: buffer } }, filePath)
-          if (result !== true) {
-            throw new Error(`could not update artwork: ${result}`)
-          }
+          audioFile.setPictures([{ ...picture, mimeType: 'image/png', data: buffer }])
+          audioFile.save({ id3v2Version: 4 })
           compressedFiles.push(fileName)
         })
     } catch (error) {
       errors.push(`"${fileName}": ${error.message}`)
+    } finally {
+      audioFile?.dispose()
     }
   }
 }

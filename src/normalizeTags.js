@@ -1,51 +1,70 @@
 const fs = require('fs')
 const path = require('path')
-const NodeID3 = require('node-id3')
-
-const directoryPath = path.resolve(__dirname, '..', 'data')
-
-if (!fs.lstatSync(directoryPath).isDirectory()) {
-  throw new Error('"data" is not a directory')
-}
+const { TagLib } = require('taglib-wasm')
 
 let normalizedFilesCount = 0
 const errors = []
 
-fs.readdirSync(directoryPath).forEach((fileName) => {
-  const filePath = path.resolve(directoryPath, fileName)
+main().then(() => {
+  console.log(`Normalized files: ${normalizedFilesCount}, errors: ${errors.length}`)
+  errors.forEach((error) => console.error(error))
 
-  try {
-    if (path.extname(fileName).toLowerCase() !== '.mp3' || !fs.lstatSync(filePath).isFile()) {
-      throw new Error('is not an .mp3 file')
-    }
-
-    const fileBuffer = fs.readFileSync(filePath)
-    const { title, artist, album, image, raw } = NodeID3.read(fileBuffer)
-    if (!raw || !Object.keys(raw).length) {
-      throw new Error("doesn't have readable ID3v2 tags")
-    }
-
-    const id3v1Offset = fileBuffer.length - 128
-    const hasID3v1 = id3v1Offset >= 0 && fileBuffer.toString('latin1', id3v1Offset, id3v1Offset + 3) === 'TAG'
-    const normalizedBuffer = NodeID3.write(
-      { title, artist, album, image },
-      hasID3v1 ? fileBuffer.subarray(0, id3v1Offset) : fileBuffer,
-    )
-
-    if (!NodeID3.removeTagsFromBuffer(normalizedBuffer)?.length) {
-      throw new Error('no audio data remains after normalization')
-    }
-
-    fs.writeFileSync(filePath, normalizedBuffer)
-    normalizedFilesCount += 1
-  } catch (error) {
-    errors.push(`"${fileName}": ${error.message}`)
+  if (errors.length) {
+    process.exitCode = 1
   }
 })
 
-console.log(`Normalized files: ${normalizedFilesCount}, errors: ${errors.length}`)
-errors.forEach((error) => console.error(error))
+async function main() {
+  const directoryPath = path.resolve(__dirname, '..', 'data')
+  if (!fs.lstatSync(directoryPath).isDirectory()) {
+    throw new Error('"data" is not a directory')
+  }
 
-if (errors.length) {
-  process.exitCode = 1
+  const taglib = await TagLib.initialize()
+  const fileNames = fs.readdirSync(directoryPath)
+
+  for (const fileName of fileNames) {
+    let audioFile
+    const filePath = path.resolve(directoryPath, fileName)
+
+    try {
+      if (path.extname(fileName).toLowerCase() !== '.mp3' || !fs.lstatSync(filePath).isFile()) {
+        throw new Error('is not an .mp3 file')
+      }
+
+      audioFile = await taglib.open(filePath, { partial: false })
+      if (audioFile.getFormat() !== 'MP3') {
+        throw new Error('is not an .mp3 file')
+      }
+      if (!audioFile.audioProperties()?.sampleRate) {
+        throw new Error('no readable audio data')
+      }
+
+      const frames = audioFile.getId3v2Frames()
+      if (!frames.length) {
+        throw new Error("doesn't have readable ID3v2 tags")
+      }
+
+      const title = audioFile.getProperty('title')
+      const artist = audioFile.getProperty('artist')
+      const album = audioFile.getProperty('album')
+      const picture = audioFile.getPictures()[0]
+
+      Object.keys(audioFile.properties()).forEach((property) => {
+        audioFile.removeProperty(property)
+      })
+      audioFile.getId3v2Frames().forEach(({ id }) => {
+        audioFile.removeId3v2Frames(id)
+      })
+
+      audioFile.setProperties({ title: title ?? [], artist: artist ?? [], album: album ?? [] }, { strict: true })
+      audioFile.setPictures(picture ? [picture] : [])
+      audioFile.save({ id3v2Version: 4, id3v1: 'remove' })
+      normalizedFilesCount += 1
+    } catch (error) {
+      errors.push(`"${fileName}": ${error.message}`)
+    } finally {
+      audioFile?.dispose()
+    }
+  }
 }

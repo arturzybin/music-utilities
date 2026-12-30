@@ -18,8 +18,8 @@
     "url": "git+https://github.com/arturzybin/music-utilities.git"
   },
   "dependencies": {
-    "node-id3": "^0.2.8",
     "sharp": "^0.33.5",
+    "taglib-wasm": "3.0.3",
     "uuid": "^11.1.0"
   },
   "engines": {

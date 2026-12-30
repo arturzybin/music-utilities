@@ -1,6 +1,6 @@
 const fs = require('fs')
 const path = require('path')
-const NodeID3 = require('node-id3')
+const { TagLib } = require('taglib-wasm')
 const sharp = require('sharp')
 
 const croppedFiles = []
@@ -34,9 +34,11 @@ async function main() {
     throw new Error('"data" is not a directory')
   }
 
+  const taglib = await TagLib.initialize()
   const fileNames = fs.readdirSync(directoryPath)
 
   for (const fileName of fileNames) {
+    let audioFile
     const filePath = path.resolve(directoryPath, fileName)
 
     try {
@@ -44,16 +46,21 @@ async function main() {
         throw new Error('is not an .mp3 file')
       }
 
-      const tags = NodeID3.read(filePath)
+      audioFile = await taglib.open(filePath, { partial: false })
+      if (audioFile.getFormat() !== 'MP3') {
+        throw new Error('is not an .mp3 file')
+      }
 
-      if (!tags.image) {
+      const picture = audioFile.getPictures()[0]
+
+      if (!picture) {
         throw new Error("doesn't have an image")
       }
-      if (!Buffer.isBuffer(tags.image.imageBuffer)) {
+      if (!(picture.data instanceof Uint8Array)) {
         throw new Error("the image isn't a buffer")
       }
 
-      const sharpObject = sharp(tags.image.imageBuffer)
+      const sharpObject = sharp(Buffer.from(picture.data))
 
       await sharpObject.metadata().then((metadata) => {
         const { width, height } = metadata
@@ -76,10 +83,8 @@ async function main() {
           .extract({ width: sideLength, height: sideLength, left, top })
           .toBuffer()
           .then((buffer) => {
-            const result = NodeID3.update({ image: { ...tags.image, imageBuffer: buffer } }, filePath)
-            if (result !== true) {
-              throw new Error(`could not update artwork (${result})`)
-            }
+            audioFile.setPictures([{ ...picture, data: buffer }])
+            audioFile.save({ id3v2Version: 4 })
           })
           .then(() => {
             croppedFiles.push(fileName)
@@ -87,6 +92,8 @@ async function main() {
       })
     } catch (error) {
       errors.push(`"${fileName}": ${error.message}`)
+    } finally {
+      audioFile?.dispose()
     }
   }
 }
