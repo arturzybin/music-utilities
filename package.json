@@ -6,6 +6,7 @@
   "scripts": {
     "download-default-playlist": "yt-dlp --format bestaudio --extract-audio --audio-format mp3 --embed-metadata --embed-thumbnail --audio-quality 0 --output \"./data/%(title)s_%(artist)s_%(id)s.%(ext)s\" --yes-playlist \"https://music.youtube.com/playlist?list=PLY7jfLAXHNEs\"",
     "download-video": "yt-dlp --format bestaudio --extract-audio --audio-format mp3 --embed-metadata --embed-thumbnail --audio-quality 0 --output \"./data/%(title)s_%(artist)s_%(id)s.%(ext)s\" ",
+    "normalize-tags": "node src/normalizeTags.js",
     "crop": "node src/cropPictures.js",
     "compress": "node src/compressPictures.js",
     "kid3": "open -a kid3 \"$PWD/data\"",
