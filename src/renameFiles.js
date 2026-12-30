@@ -39,12 +39,12 @@ async function main() {
       }
 
       const title = audioFile.getProperty('title')?.[0]?.replace(/[\/\\|:*?<>"]/g, '')
-      const artists = audioFile.getProperty('artist')?.map((artist) => artist.replace(/[\/\\|:*?<>"]/g, ''))
-      if (!title?.trim() || !artists?.length || artists.some((artist) => !artist.trim())) {
+      const artist = audioFile.getProperty('artist')?.[0]?.replace(/[\/\\|:*?<>"]/g, '')
+      if (!title?.trim() || !artist?.trim()) {
         throw new Error('missing title or artist')
       }
 
-      const newFileName = `${title}___${artists.join('___')}___${uuidv4()}${path.extname(fileName)}`
+      const newFileName = `${title}___${artist}___${uuidv4()}${path.extname(fileName)}`
       const newFilePath = path.resolve(directoryPath, newFileName)
 
       audioFile.dispose()

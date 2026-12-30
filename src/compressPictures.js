@@ -75,7 +75,7 @@ async function main() {
           }
 
           audioFile.setPictures([{ ...picture, mimeType: 'image/png', data: buffer }])
-          audioFile.save({ id3v2Version: 4 })
+          audioFile.save({ id3v2Version: 3 })
           compressedFiles.push(fileName)
         })
     } catch (error) {

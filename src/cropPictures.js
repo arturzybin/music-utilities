@@ -84,7 +84,7 @@ async function main() {
           .toBuffer()
           .then((buffer) => {
             audioFile.setPictures([{ ...picture, data: buffer }])
-            audioFile.save({ id3v2Version: 4 })
+            audioFile.save({ id3v2Version: 3 })
           })
           .then(() => {
             croppedFiles.push(fileName)

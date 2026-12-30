@@ -22,10 +22,10 @@ The owner decides whether to accept recommendations and normally edits the track
 ### Title and artists
 
 - Keep only the song's title in the title field, plus meaningful recording-version labels. Do not append artist credits, `feat.`, `ft.` or similar credit markers.
-- Store each credited performing or recording artist as a separate ID3v2.4 artist value, including featured artists. Do not include `feat.` or similar markers in the artist field. A band should be credited as a band, not as a list of its members; include individual members separately only if they are independently credited as artists for that recording. Do not include songwriters, producers or other production personnel merely because they are listed in the credits.
+- Store all credited performing or recording artists, including featured artists, in one ID3v2.3 artist string separated by a semicolon and a space (`Artist One; Artist Two`). Do not include `feat.` or similar markers in the artist field. A band should be credited as a band, not as a list of its members; include individual members separately only if they are independently credited as artists for that recording. Do not include songwriters, producers or other production personnel merely because they are listed in the credits.
 - Verify the actual artist list and its spelling. Do not split on punctuation or conjunctions without knowing whether they separate artists; names such as AC/DC are single artist names.
 - Respect intentional capitalization, stylization and script. Compare Cyrillic and Latin spellings, aliases and differently capitalized values against the reference library; do not automatically convert every name to a uniform case or script.
-- Flag literal `|` characters inside individual tag values. Kid3 uses the pipe as its string-list separator (`Artist One|Artist Two`), whereas ID3v2.4 stores separate values internally. Distinguish a genuine literal pipe from the separators used to display valid artist arrays in Kid3.
+- Reserve semicolons in the artist field for separating artists. Check that separators are formatted as `; ` and flag genuine individual artist names containing semicolons for the owner's decision. Semicolons in titles and albums are valid. Also flag literal `|` characters inside tag values, because Kid3 treats pipes as a string-list separator. Do not use Kid3's pipe separator to enter multiple artists under the current convention.
 
 ### Recording versions
 
@@ -58,10 +58,11 @@ For a cover, the artist field lists the performers of the cover, not the artist 
 
 ### 1. Inventory and technically validate the incoming batch
 
-Review every incoming MP3, not just files that already look suspicious. Record the filename, exact title, artist values as a list, album and actual embedded artwork. Verify that the previous preparation steps produced the intended results:
+Review every incoming MP3, not just files that already look suspicious. Record the filename, exact title, exact stored artist string, individual artists parsed using the agreed semicolon convention, album and actual embedded artwork. Verify that the previous preparation steps produced the intended results:
 
-- Only ID3v2.4 tags, with no legacy ID3v1 or other tag formats.
+- Only ID3v2.3 tags, with no legacy ID3v1 or other tag formats.
 - Only the four intended metadata fields: title, artists, album and artwork. An intentionally blank album is valid.
+- Exactly one text value in each populated title, artist and album field. TagLib-Wasm returns arrays from `getProperty()` regardless of the ID3v2 version; a correctly stored multi-artist string therefore appears as one array element, such as `['Artist One; Artist Two']`, not two elements. Check the artist separator and credit structure as described above.
 - Exactly one readable embedded artwork image.
 - Actual PNG image format and matching `image/png` MIME type.
 - Square artwork with dimensions no greater than 720 × 720; smaller images are valid.
@@ -84,7 +85,7 @@ Visually inspect each embedded picture, not just its presence, format or dimensi
 
 ### 4. Check library consistency
 
-Use `music-library/` as a read-only reference for artist spellings, album names, title conventions and artwork. Look for the same artist under different spellings, scripts or capitalization and the same release under different names or cover images. Consider whether naming differences would create separate artist or album entries in a music player.
+Use `music-library/` as a read-only reference for artist spellings, album names, title conventions and artwork. Look for the same artist under different spellings, scripts or capitalization and the same release under different names or cover images. Compare individual artists using the semicolon-separated artist string, accounting for older credit formats if the reference has not yet been migrated. Consider whether naming differences would create separate artist or album entries in a music player.
 
 If the reference is missing, unreadable, incomplete or known to be outdated, report the limitation and the actual coverage of the comparison. Do not treat an incomplete comparison as confirmation of consistency or absence of duplicates. Do not synchronize the reference or access Google Drive to compensate.
 
@@ -103,7 +104,7 @@ Summarize the number of incoming tracks inspected, the coverage of the reference
 Group related findings when that makes the review easier. For each finding include:
 
 - The relevant incoming track (and filename if needed to identify it).
-- The field or issue, exact current value and proposed value or action. Show artist values separately rather than as an ambiguous joined string.
+- The field or issue, exact current value and proposed value or action. Show proposed artist metadata in the exact `Artist One; Artist Two` format the owner can enter in Kid3; explain the individual credits if needed.
 - The reason for the recommendation, relevant matching library track(s) and source links when relying on public factual information.
 - Whether the finding is a confident recommendation or an uncertain case requiring the owner's decision.
 

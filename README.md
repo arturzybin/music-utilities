@@ -13,12 +13,12 @@ Small macOS utilities for preparing a personal collection of local MP3 files. Th
 ## Prepare local files
 
 1. Put independent copies of the incoming MP3 files in `data/`.
-2. `npm run normalize-tags` — keep only title, artist, album and artwork, convert to ID3v2.4 and remove legacy ID3v1 tags. Existing artist arrays are preserved. Files without readable ID3v2 tags are reported as errors and left unchanged.
+2. `npm run normalize-tags` — keep only title, artist, album and artwork, convert to ID3v2.3 and remove legacy ID3v1 tags. Join existing multiple artist values with `; ` into a single string. Multiple title or album values and missing readable ID3v2 tags are reported as errors; these files are left unchanged.
 3. `npm run crop` — center-crop non-square artwork.
 4. `npm run compress` — convert embedded artwork to PNG, resizing oversized covers to fit within 720×720 without upscaling. Existing PNG artwork within the resolution limit is only replaced if compression reduces its size.
 5. `npm run kid3` — open staging in Kid3; manually inspect and correct tags and artwork.
 6. Ask AI to "review incoming tracks" — read-only metadata, artwork, library consistency and duplicate checks. Review the recommendations and make any desired corrections.
-7. `npm run rename` — name files using corrected title, all artists and a fresh UUID, separated by `___`.
+7. `npm run rename` — name files using corrected title, the artist string and a fresh UUID, separated by `___`. Keep the `; ` artist separator in the filename: `Song___Artist One; Artist Two___uuid.mp3`.
 8. `npm run finder` — inspect and transfer the finished files yourself.
 
 Each processing command reports failures; inspect them before transferring files. When artwork is updated, the artwork scripts keep only the first embedded picture. Keep independent incoming copies and review the results in Kid3. Do not run concurrent processing commands or use the incoming directory as a backup. This workflow operates on files already present in staging.
@@ -26,10 +26,10 @@ Each processing command reports failures; inspect them before transferring files
 ## Tagging conventions (Kid3)
 
 - **Title:** Song title only; no artist credits or `feat.`/`ft.` labels. Preserve intentional spelling and capitalization.
-- **Artists:** List credited performing or recording artists separately in ID3v2.4, including featured artists. Don't list individual band members, songwriters or producers merely because they appear in the credits. In Kid3, enter artists as `Artist One|Artist Two` (no spaces around the separator, no `feat.`).
+- **Artists:** Use a single ID3v2.3 artist string containing all credited performing or recording artists, including featured artists. Don't list individual band members, songwriters or producers merely because they appear in the credits. In Kid3, enter `Artist One; Artist Two` (semicolon followed by a space, no `feat.`). Do not use `|` to create separate values.
 - **Version labels:** Use `(acoustic)`, `(live)`, `(remix)` or `(cover)` at the end of the title. Specific labels such as `(live at Wembley)` and `(remix by Artist)` are fine when useful. For covers, list the actual performers as artists.
 - **Album and artwork:** Choose the appropriate original album or standalone single artwork. Avoid unnecessary compilations and reissues; leave the album blank for genuinely standalone songs without an appropriate album.
-- **Warning:** Kid3 interprets `|` as a string-list separator. Avoid literal pipes inside individual tag values; flag genuine names or titles containing them for special handling.
+- **Warning:** Reserve `;` in the artist field for separating artists. A semicolon in an individual artist name needs special handling; it is fine in titles and albums. Kid3 interprets `|` as a string-list separator, so also flag genuine tag values containing literal pipes. Keep title, artist and album as single text values.
 
 ## AI development
 

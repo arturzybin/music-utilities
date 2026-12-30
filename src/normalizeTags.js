@@ -50,6 +50,13 @@ async function main() {
       const album = audioFile.getProperty('album')
       const picture = audioFile.getPictures()[0]
 
+      if (title?.length > 1) {
+        throw new Error('title has multiple values')
+      }
+      if (album?.length > 1) {
+        throw new Error('album has multiple values')
+      }
+
       Object.keys(audioFile.properties()).forEach((property) => {
         audioFile.removeProperty(property)
       })
@@ -57,9 +64,16 @@ async function main() {
         audioFile.removeId3v2Frames(id)
       })
 
-      audioFile.setProperties({ title: title ?? [], artist: artist ?? [], album: album ?? [] }, { strict: true })
+      audioFile.setProperties(
+        {
+          title: title?.length ? [title[0]] : [],
+          artist: artist?.length ? [artist.join('; ')] : [],
+          album: album?.length ? [album[0]] : [],
+        },
+        { strict: true },
+      )
       audioFile.setPictures(picture ? [picture] : [])
-      audioFile.save({ id3v2Version: 4, id3v1: 'remove' })
+      audioFile.save({ id3v2Version: 3, id3v1: 'remove' })
       normalizedFilesCount += 1
     } catch (error) {
       errors.push(`"${fileName}": ${error.message}`)
