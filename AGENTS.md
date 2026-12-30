@@ -14,6 +14,7 @@ Personal music preparation utilities. Data preservation and the owner's control 
 - Obtain explicit approval before running scripts that modify audio files, metadata, artwork or filenames. Never silently discard or overwrite files or infer that tracks should be removed. Preserve originals, and ask about uncertain matches or metadata decisions.
 - Human review in Kid3 is the quality-control step. Do not confuse inferred metadata with verified user preferences.
 - The target metadata format is ID3v2.3 without ID3v1, with only title, artist, album and artwork. Each populated text field is a single value; separate credited artists within the artist string using `; ` (also preserved in filenames). Follow the tagging conventions in README.md and the incoming tracks review workflow.
+- The album field represents the release identity: use the original album name for bonus tracks and expanded editions, and the actual release name for standalone singles. For classical recordings, credit the composer first, followed by the performers or orchestra.
 - Do not commit music files or the reference; both music directories are gitignored.
 
 ## Incoming tracks review
