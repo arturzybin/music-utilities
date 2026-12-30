@@ -72,7 +72,7 @@ async function main() {
         },
         { strict: true },
       )
-      audioFile.setPictures(picture ? [picture] : [])
+      audioFile.setPictures(picture ? [{ ...picture, type: 'FrontCover', description: '' }] : [])
       audioFile.save({ id3v2Version: 3, id3v1: 'remove' })
       normalizedFilesCount += 1
     } catch (error) {

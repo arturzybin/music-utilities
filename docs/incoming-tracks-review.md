@@ -66,6 +66,7 @@ Review every incoming MP3, not just files that already look suspicious. Record t
 - Only the four intended metadata fields: title, artists, album and artwork. An intentionally blank album is valid.
 - Exactly one text value in each populated title, artist and album field. TagLib-Wasm returns arrays from `getProperty()` regardless of the ID3v2 version; a correctly stored multi-artist string therefore appears as one array element, such as `['Artist One; Artist Two']`, not two elements. Check the artist separator and credit structure as described above.
 - Exactly one readable embedded artwork image.
+- Picture type Front cover, empty description and an ID3v2.3-compatible text encoding (normalization produces ISO-8859-1 for the empty description).
 - Actual PNG image format and matching `image/png` MIME type.
 - Square artwork with dimensions no greater than 720 × 720; smaller images are valid.
 

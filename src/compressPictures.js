@@ -4,6 +4,7 @@ const { TagLib } = require('taglib-wasm')
 const sharp = require('sharp')
 
 const compressedFiles = []
+const correctedMimeTypeFiles = []
 const untouchesPngFiles = []
 const errors = []
 
@@ -13,11 +14,17 @@ main().then(() => {
   console.log(`Untouched .png files:`)
   console.log(untouchesPngFiles)
   console.log('='.repeat(100))
+  console.log(`Corrected MIME types without replacing artwork:`)
+  console.log(correctedMimeTypeFiles)
+  console.log('='.repeat(100))
   console.log(`Errors:`)
   console.log(errors)
   console.log('='.repeat(100))
   console.log('Summary:')
   console.log(`${compressedFiles.length} file${compressedFiles.length === 1 ? '' : 's'} compressed`)
+  console.log(
+    `${correctedMimeTypeFiles.length} file${correctedMimeTypeFiles.length === 1 ? '' : 's'} with corrected MIME types and unchanged artwork`,
+  )
   console.log(
     `${untouchesPngFiles.length} file${untouchesPngFiles.length === 1 ? '' : 's'} in .png format left untouched because compression didn't reduce their size`,
   )
@@ -70,7 +77,13 @@ async function main() {
         .toBuffer()
         .then((buffer) => {
           if (format === 'png' && !shouldResize && buffer.length >= imageBuffer.length) {
-            untouchesPngFiles.push(fileName)
+            if (picture.mimeType !== 'image/png') {
+              audioFile.setPictures([{ ...picture, mimeType: 'image/png' }])
+              audioFile.save({ id3v2Version: 3 })
+              correctedMimeTypeFiles.push(fileName)
+            } else {
+              untouchesPngFiles.push(fileName)
+            }
             return
           }
 
