@@ -14,7 +14,7 @@ Small macOS utilities for preparing a personal collection of local MP3 files. Th
 
 1. Put independent copies of the incoming MP3 files in `data/`.
 2. `npm run crop` — center-crop non-square artwork.
-3. `npm run compress` — convert embedded artwork to PNG at its existing resolution, preserving transparency. Existing PNG artwork is only replaced if compression reduces its size.
+3. `npm run compress` — convert embedded artwork to PNG, resizing oversized covers to fit within 720×720 without upscaling. Existing PNG artwork within the resolution limit is only replaced if compression reduces its size.
 4. `npm run kid3` — open staging in Kid3; manually inspect and correct tags and artwork.
 5. `npm run rename` — name files using corrected title, artist and a fresh UUID.
 6. `npm run finder` — inspect and transfer the finished files yourself.

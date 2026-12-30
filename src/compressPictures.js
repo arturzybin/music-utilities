@@ -53,13 +53,15 @@ async function main() {
         throw new Error("the image isn't a buffer")
       }
 
-      const { format } = await sharp(tags.image.imageBuffer).metadata()
+      const { format, width, height } = await sharp(tags.image.imageBuffer).metadata()
+      const shouldResize = width > 720 || height > 720
 
       await sharp(tags.image.imageBuffer)
+        .resize(720, 720, { fit: 'inside', withoutEnlargement: true })
         .png({ compressionLevel: 9 })
         .toBuffer()
         .then((buffer) => {
-          if (format === 'png' && buffer.length >= tags.image.imageBuffer.length) {
+          if (format === 'png' && !shouldResize && buffer.length >= tags.image.imageBuffer.length) {
             untouchesPngFiles.push(fileName)
             return
           }
