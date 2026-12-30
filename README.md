@@ -17,11 +17,20 @@ Small macOS utilities for preparing a personal collection of local MP3 files. Th
 3. `npm run crop` — center-crop non-square artwork.
 4. `npm run compress` — convert embedded artwork to PNG, resizing oversized covers to fit within 720×720 without upscaling. Existing PNG artwork within the resolution limit is only replaced if compression reduces its size.
 5. `npm run kid3` — open staging in Kid3; manually inspect and correct tags and artwork.
-6. `npm run rename` — name files using corrected title, all artists and a fresh UUID, separated by `___`.
-7. `npm run finder` — inspect and transfer the finished files yourself.
+6. Ask AI to "review incoming tracks" — read-only metadata, artwork, library consistency and duplicate checks. Review the recommendations and make any desired corrections.
+7. `npm run rename` — name files using corrected title, all artists and a fresh UUID, separated by `___`.
+8. `npm run finder` — inspect and transfer the finished files yourself.
 
 Each processing command reports failures; inspect them before transferring files. When artwork is updated, the artwork scripts keep only the first embedded picture. Keep independent incoming copies and review the results in Kid3. Do not run concurrent processing commands or use the incoming directory as a backup. This workflow operates on files already present in staging.
 
+## Tagging conventions (Kid3)
+
+- **Title:** Song title only; no artist credits or `feat.`/`ft.` labels. Preserve intentional spelling and capitalization.
+- **Artists:** List credited performing or recording artists separately in ID3v2.4, including featured artists. Don't list individual band members, songwriters or producers merely because they appear in the credits. In Kid3, enter artists as `Artist One|Artist Two` (no spaces around the separator, no `feat.`).
+- **Version labels:** Use `(acoustic)`, `(live)`, `(remix)` or `(cover)` at the end of the title. Specific labels such as `(live at Wembley)` and `(remix by Artist)` are fine when useful. For covers, list the actual performers as artists.
+- **Album and artwork:** Choose the appropriate original album or standalone single artwork. Avoid unnecessary compilations and reissues; leave the album blank for genuinely standalone songs without an appropriate album.
+- **Warning:** Kid3 interprets `|` as a string-list separator. Avoid literal pipes inside individual tag values; flag genuine names or titles containing them for special handling.
+
 ## AI development
 
-See `AGENTS.md` for approval and data-preservation rules. The project-local Codex settings disable network access in the workspace sandbox and add command rules for direct Git push/commit requests. They require a trusted project and only apply where the Codex client honors them; they are not a complete system-level restriction. The owner alone pushes changes.
+See `AGENTS.md` for approval and data-preservation rules and [incoming tracks review](docs/incoming-tracks-review.md) for the AI review workflow. The project-local Codex settings disable network access in the workspace sandbox and add command rules for direct Git push/commit requests. They require a trusted project and only apply where the Codex client honors them; they are not a complete system-level restriction. The owner alone pushes changes.

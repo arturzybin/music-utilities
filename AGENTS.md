@@ -15,6 +15,10 @@ Personal music preparation utilities. Data preservation and the owner's control 
 - Human review in Kid3 is the quality-control step. Do not confuse inferred metadata with verified user preferences.
 - Do not commit music files or the reference; both music directories are gitignored.
 
+## Incoming tracks review
+- When the owner asks to review incoming tracks, follow [the incoming tracks review workflow](docs/incoming-tracks-review.md). This request authorizes only the read-only inspection, library comparison and public metadata research described there.
+- Report findings and recommendations. Never change tags, artwork, filenames or library contents during the review. Any subsequent changes require a separate, explicit approval of the agreed scope.
+
 ## Development and verification
 - Keep utilities straightforward and standalone; don't introduce extra capabilities without approval.
 - Use Node 24 (`nvm use` in the repository). Respect the existing locked dependencies.
