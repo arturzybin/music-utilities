@@ -10,6 +10,7 @@
     "crop": "node src/cropPictures.js",
     "compress": "node src/compressPictures.js",
     "kid3": "open -a kid3 \"$PWD/data\"",
+    "kid3-music-library": "open -a kid3 \"$PWD/music-library\"",
     "rename": "node src/renameFiles.js",
     "finder": "open -a Finder \"$PWD/data\""
   },
